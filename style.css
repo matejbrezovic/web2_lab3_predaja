@@ -1,0 +1,8 @@
+body {
+    background-color: darkgray;
+}
+
+#gameCanvas {
+    border:5px solid white;
+    background-color: black;
+}
