@@ -3,7 +3,8 @@ const canvas = document.getElementById("gameCanvas");
 // 2D drawing context; all drawing on the canvas goes through it
 const ctx = canvas.getContext("2d");
 
-const STEP = 1000 / 120; // how often game updates in ms (equivalent to 120 fps)
+const FRAME_TIME = 1000 / 120; // how often game updates in ms
+const MAX_FRAME_TIME = 50; // max frame duration in ms
 let lastTimestamp = 0; // used when comparing timestamp provided to gameLoop function
 
 // font constants
@@ -326,7 +327,7 @@ function gameLoop(timestamp) {
     timeAccumulator = 0;
     lastTimestamp = timestamp;
   } else {
-    timeAccumulator += timestamp - lastTimestamp;
+    timeAccumulator += Math.min(timestamp - lastTimestamp, MAX_FRAME_TIME);
     lastTimestamp = timestamp;
   }
 
@@ -335,21 +336,21 @@ function gameLoop(timestamp) {
     drawStartScreen();
   }
   else if (gameState === "PLAYING") {
-    while (timeAccumulator >= STEP) {
-      timeAccumulator -= STEP;
+    while (timeAccumulator >= FRAME_TIME  && gameState === "PLAYING") {
+      timeAccumulator -= FRAME_TIME;
       updatePlayer();
       updateBall();
-    }
 
+      if (brickCount === 0) {
+        gameState = "GAME_OVER";
+      }
+    }
+    
     drawPlayer();
     drawBall();
     drawBricks();
     drawScore();
-
-    if (brickCount === 0) {
-      gameState = "GAME_OVER";
-    }
-
+    
   } else if (gameState === "GAME_OVER") {
     drawPlayer();
     drawBall();
