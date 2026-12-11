@@ -79,19 +79,6 @@ function playSound(frequency, duration) {
   osc.stop(audioCtx.currentTime + duration);
 }
 
-// draws start screen
-function drawStartScreen() {
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.font = `bold ${TITLE_FONT_SIZE}px ${FONTS}`;
-  ctx.fillStyle = "white";
-  ctx.fillText("BREAKOUT", canvas.width / 2, canvas.height / 2);
-
-  ctx.font = `italic bold ${SUBTITLE_FONT_SIZE}px ${FONTS}`;
-  ctx.textBaseline = "top";
-  ctx.fillText("Press SPACE to begin", canvas.width / 2, canvas.height / 2 + TITLE_FONT_SIZE / 2 + SPACE_BELOW_TITLE);
-}
-
 // moves the paddle according to the pressed keys, keeps it inside the canvas
 function updatePlayer() {
   player.speed = 0;
@@ -257,6 +244,19 @@ function drawScore() {
   ctx.fillText(`BEST SCORE: ${bestScore}`, canvas.width - 100, 20);
 
   ctx.restore();
+}
+
+// draws the start screen
+function drawStartScreen() {
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = `bold ${TITLE_FONT_SIZE}px ${FONTS}`;
+  ctx.fillStyle = "white";
+  ctx.fillText("BREAKOUT", canvas.width / 2, canvas.height / 2);
+
+  ctx.font = `italic bold ${SUBTITLE_FONT_SIZE}px ${FONTS}`;
+  ctx.textBaseline = "top";
+  ctx.fillText("Press SPACE to begin", canvas.width / 2, canvas.height / 2 + TITLE_FONT_SIZE / 2 + SPACE_BELOW_TITLE);
 }
 
 // draws the game over or the win screen
