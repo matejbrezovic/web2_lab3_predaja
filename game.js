@@ -3,7 +3,7 @@ const canvas = document.getElementById("gameCanvas");
 // 2D drawing context; all drawing on the canvas goes through it
 const ctx = canvas.getContext("2d");
 
-const STEP = 1000 / 180; // how often game updates in ms (equivalent to 180 fps)
+const STEP = 1000 / 120; // how often game updates in ms (equivalent to 180 fps)
 let lastTimestamp = 0; // used when comparing timestamp provided to gameLoop function
 
 // font constants
