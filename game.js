@@ -3,6 +3,9 @@ const canvas = document.getElementById("gameCanvas");
 // 2D drawing context; all drawing on the canvas goes through it
 const ctx = canvas.getContext("2d");
 
+const STEP = 1000 / 180; // how often game updates in ms (equivalent to 180 fps)
+let lastTimestamp = 0; // used when comparing timestamp provided to gameLoop function
+
 // font constants
 const FONTS = "Helvetica, Verdana, sans-serif";
 const TITLE_FONT_SIZE = 36;
@@ -12,7 +15,7 @@ const GAME_OVER_FONT_SIZE = 40;
 const SCORE_FONT_SIZE = 20;
 
 // player constants
-const PLAYER_WIDTH = 70;
+const PLAYER_WIDTH = 80;
 const PLAYER_HEIGHT = 15;
 const PLAYER_SPEED = 4;
 const PLAYER_OFFSET_FROM_BOTTOM = 20;
@@ -61,6 +64,9 @@ let goRight = false;
 let score = 0;
 let bestScore = 0;
 let brickCount = BRICK_COUNT;
+
+// used for tracking time to update the game so different screen refresh rates don't impact game speed so much
+let timeAccumulator = 0;
 
 // Web Audio API context used for generating sound effects
 let audioCtx = new AudioContext();
@@ -308,17 +314,32 @@ function startGame() {
   score = 0;
 
   audioCtx.resume();
+
+  lastTimestamp = 0;
 }
 
 // main game loop which runs every frame
-function gameLoop() {
+function gameLoop(timestamp) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (lastTimestamp === 0) {
+    timeAccumulator = 0;
+    lastTimestamp = timestamp;
+  } else {
+    timeAccumulator += timestamp - lastTimestamp;
+    lastTimestamp = timestamp;
+  }
+
+
   if (gameState === "START") {
     drawStartScreen();
   }
   else if (gameState === "PLAYING") {
-    updatePlayer();
-    updateBall();
+    while (timeAccumulator >= STEP) {
+      timeAccumulator -= STEP;
+      updatePlayer();
+      updateBall();
+    }
 
     drawPlayer();
     drawBall();
