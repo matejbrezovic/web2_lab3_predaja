@@ -108,40 +108,30 @@ function updatePlayer() {
 // checks for ball collides with a given rectangle and updates ball direction, as well as speed if corner is hit
 // returns true if collision happened
 function checkBallRectCollision(x, y, w, h) {
-  // ball speed must be smaller than half of the smallest size of any other rectangle
-  // which does collision checks with the ball
-  if (x - BALL_SIZE <= ball.x && ball.x <= x + w &&
-    y - BALL_SIZE <= ball.y && ball.y <= y + h) {
-    // ball is colliding with rect
-    if (Math.min(ball.y + BALL_SIZE - y, y + h - ball.y) <= BRICK_CORNER_THRESHOLD &&
-      Math.min(ball.x + BALL_SIZE - x, x + w - ball.x)  <= BRICK_CORNER_THRESHOLD) {
-      // colliding with a corner
-      if (ball.y + BALL_SIZE - y < y + h - ball.y && ball.dy > 0 ||
-          ball.y + BALL_SIZE - y > y + h - ball.y && ball.dy < 0 ) {
-        // if colliding with a top corner going up, vertical speed doesn't change
-        // if colliding with a bottom corner going down, vertical speed doesn't change
-        ball.dy = -ball.dy;
-      }
-      if (ball.x + BALL_SIZE - x < x + w - ball.x && ball.dx > 0 ||
-          ball.x + BALL_SIZE - x > x + w - ball.x && ball.dx < 0) {
-        // if colliding with a left corner going left, horizontal speed doesn't change
-        // if colliding with a right corner going right, horizontal speed doesn't change
-        ball.dx = -ball.dx;
-      }
-      ball.speed += BALL_CORNER_HIT_SPEEDUP;
-      if (ball.speed > MAX_BALL_SPEED) {
-        ball.speed = MAX_BALL_SPEED;
-      }
-    } else if (Math.min(ball.y + BALL_SIZE - y, y + h - ball.y) >
-      Math.min(ball.x + BALL_SIZE - x, x + w - ball.x)) {
-      ball.dx = -ball.dx;
-    }
-    else {
-      ball.dy = -ball.dy;
-    }
-    return true;
+  // ball speed must be smaller than half of the smallest size of any other rectangle which does collision checks with the ball
+  let isOverlapping = x - BALL_SIZE <= ball.x && ball.x <= x + w && y - BALL_SIZE <= ball.y && ball.y <= y + h;
+  if (!isOverlapping) {
+    return false;
   }
-  return false;
+  // ball is colliding with rect
+  let overlapX = ball.dx > 0 ? ball.x + BALL_SIZE - x : x + w - ball.x;
+  let overlapY = ball.dy > 0 ? ball.y + BALL_SIZE - y : y + h - ball.y;
+  if (overlapX <= BRICK_CORNER_THRESHOLD && overlapY  <= BRICK_CORNER_THRESHOLD) {
+    // colliding with a corner
+    ball.dx = -ball.dx;
+    ball.dy = -ball.dy;
+    ball.speed += BALL_CORNER_HIT_SPEEDUP;
+
+    if (ball.speed > MAX_BALL_SPEED) {
+      ball.speed = MAX_BALL_SPEED;
+    }
+  } else if (overlapX < overlapY) {
+    ball.dx = -ball.dx;
+  }
+  else {
+    ball.dy = -ball.dy;
+  }
+  return true;
 }
 
 // checks for collisions and updates ball's direction if needed
