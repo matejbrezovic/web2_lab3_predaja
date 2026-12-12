@@ -126,9 +126,11 @@ function checkBallRectCollision(x, y, w, h) {
       ball.speed = MAX_BALL_SPEED;
     }
   } else if (overlapX < overlapY) {
+    // ball hits rectangle from the side
     ball.dx = -ball.dx;
   }
   else {
+    // ball hits rectangle from the top/bottom
     ball.dy = -ball.dy;
   }
   return true;
