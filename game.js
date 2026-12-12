@@ -4,7 +4,7 @@ const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
 const FRAME_TIME = 1000 / 120; // how often game updates in ms
-const MAX_FRAME_TIME = 50; // max frame duration in ms
+const MAX_FRAME_TIME = 50; // max frame duration in ms (so that changing browser tab and coming back to the game continues the game where it was left off)
 let lastTimestamp = 0; // used when comparing timestamp provided to gameLoop function
 
 // font constants
@@ -331,12 +331,12 @@ function gameLoop(timestamp) {
     lastTimestamp = timestamp;
   }
 
-
   if (gameState === "START") {
     drawStartScreen();
   }
   else if (gameState === "PLAYING") {
-    while (timeAccumulator >= FRAME_TIME  && gameState === "PLAYING") {
+    while (timeAccumulator >= FRAME_TIME && gameState === "PLAYING") {
+      // updates the game positions and checks for collisions more times depending on how much time has passed since the last frame
       timeAccumulator -= FRAME_TIME;
       updatePlayer();
       updateBall();
@@ -345,12 +345,10 @@ function gameLoop(timestamp) {
         gameState = "GAME_OVER";
       }
     }
-    
     drawPlayer();
     drawBall();
     drawBricks();
     drawScore();
-    
   } else if (gameState === "GAME_OVER") {
     drawPlayer();
     drawBall();
@@ -362,7 +360,6 @@ function gameLoop(timestamp) {
       localStorage.setItem("bestScore", bestScore);
     }
   }
-
   requestAnimationFrame(gameLoop);
 }
 
