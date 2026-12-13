@@ -173,6 +173,7 @@ function updateBall() {
   }
   // check collision with player
   else if (player.x - BALL_SIZE <= ball.x && ball.x <= player.x + PLAYER_WIDTH) {
+    let prevDx = ball.dx;
     // collision possible based on x axis
     if (player.y + ball.speed >= ball.y + BALL_SIZE && ball.y + BALL_SIZE >= player.y) {
       // ball bounces back up; checks if the ball wasn't colliding with player's top last frame
@@ -187,7 +188,11 @@ function updateBall() {
         // ball hits player from the left
         ball.dx = -Math.abs(ball.dx);
       }
-      playSound(210, 0.2);
+      // fixes collision sound playing multiple times while the ball is below or side by side with the paddle
+      // this plays the ball only at the actual collision moment, when the ball changes direction
+      if (ball.dx !== prevDx) {
+        playSound(210, 0.2);
+      }
     }
   }
   // check if ball is off-screen
